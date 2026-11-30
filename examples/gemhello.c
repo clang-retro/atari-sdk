@@ -63,7 +63,7 @@ int main(void) {
   wind_get_grect(0, WF_WORKXYWH, &desk);
   short kind = NAME | CLOSER | MOVER;
   short handle = wind_create(kind, desk.g_x, desk.g_y, desk.g_w, desk.g_h);
-  wind_set_str(handle, WF_NAME, " clang-dos ");
+  wind_set_str(handle, WF_NAME, " clang-retro ");
   wind_open(handle, desk.g_x + desk.g_w / 8, desk.g_y + desk.g_h / 8,
             desk.g_w * 3 / 4, desk.g_h * 3 / 4);
   short msg[8], mx, my, mb, ks, key, nc;

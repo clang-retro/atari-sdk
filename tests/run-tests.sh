@@ -7,7 +7,7 @@
 #
 #   CC=.../bin/clang EMUTOS_DIR=... tests/run-tests.sh [OUT]
 #
-# CC is clang from the clang-dos toolchain (with the m68k-atari-tos
+# CC is clang from the clang-retro toolchain (with the m68k-atari-tos
 # sysroot in place, or SYSROOT set). OUT (default ./tests-out) gets the
 # programs, their output and screenshots of the GEM example.
 set -e

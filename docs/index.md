@@ -30,7 +30,8 @@ The SDK has these parts:
 - Examples, and scripts that run programs on EmuTOS in Hatari.
 
 We wrote all of the files for this project from the public descriptions
-of the TOS calls. They are under the AGPL (refer to [License](license.md)),
+of the TOS calls. They are under the Apache License v2.0 with LLVM Exceptions (refer to
+[License](license.md)),
 thus you can redistribute all of the SDK. The SDK does not use files from
 Atari TOS, its ROMs or its development kits. The tests operate on
 [EmuTOS](https://emutos.sourceforge.io), the free (GPL) TOS replacement.

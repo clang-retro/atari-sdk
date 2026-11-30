@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
  * Copyright (c) 2026 clang-retro contributors
  *
  * osbind.h: Atari TOS GEMDOS (trap #1), BIOS (trap #13) and XBIOS

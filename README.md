@@ -27,5 +27,6 @@ with this command:
 
 ## License
 
-The SDK is under the GNU Affero General Public License, version 3 only.
+The SDK is under the Apache License v2.0 with LLVM Exceptions, the
+license of the LLVM Project.
 Refer to [LICENSE](LICENSE) and [docs/license.md](docs/license.md).

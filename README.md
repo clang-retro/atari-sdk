@@ -5,10 +5,10 @@
 
 An SDK for Atari ST, STe, TT and Falcon programs (TOS 1.0 to 4.x and
 EmuTOS, every 68k CPU) built with clang from
-[clang-dos/llvm](https://github.com/clang-dos/llvm)
+[clang-retro/llvm](https://github.com/clang-retro/llvm)
 (`--target=m68k-atari-tos`). It has:
 
-- the C library: [picolibc](https://github.com/clang-dos/picolibc) with a
+- the C library: [picolibc](https://github.com/clang-retro/picolibc) with a
   TOS layer (startup code, `malloc`, files, directories, time), and the
   compiler-rt builtins, all built for the 68000;
 - `<osbind.h>`: every GEMDOS, BIOS and XBIOS call, including the TT and
@@ -27,7 +27,7 @@ is used. Tests run on [EmuTOS](https://emutos.sourceforge.io), the free
 
 ## Using it
 
-The clang-dos toolchain package has the sysroot in `m68k-atari-tos/`,
+The clang-retro toolchain package has the sysroot in `m68k-atari-tos/`,
 next to `bin/`. Then:
 
     clang --target=m68k-atari-tos -O2 hello.c -o hello.tos
@@ -109,7 +109,7 @@ Falcon.
 
 ## Building the sysroot
 
-    BIN=/path/to/clang-dos/bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \
+    BIN=/path/to/clang-retro/bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \
         ./build-sysroot.sh m68k-atari-tos
 
 `tools/gen-osbind.py` writes `include/osbind.h` from its tables.

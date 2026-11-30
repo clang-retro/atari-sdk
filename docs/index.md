@@ -36,7 +36,7 @@ clang --target=m68k-atari-tos -O2 gemhello.c -o gemhello.prg
 
     ---
 
-    The sysroot ships in the [clang-dos toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/), or [build it yourself](building.md).
+    The sysroot ships in the [clang-retro toolchain package](https://clang-retro.github.io/dos-sdk/toolchain/), or [build it yourself](building.md).
 
 </div>
 

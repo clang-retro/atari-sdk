@@ -1,5 +1,8 @@
 # atari-sdk
 
+[![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
+[![target: Atari TOS](https://clang-retro.github.io/assets/brand/badges/atari.svg)](https://clang-retro.github.io/atari-sdk/)
+
 An SDK for Atari ST, STe, TT and Falcon programs (TOS 1.0 to 4.x and
 EmuTOS, every 68k CPU) built with clang from
 [clang-dos/llvm](https://github.com/clang-dos/llvm)

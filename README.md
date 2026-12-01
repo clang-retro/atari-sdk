@@ -10,6 +10,8 @@ The SDK has a C library, all of the GEMDOS, BIOS and XBIOS calls, and
 the GEM AES and VDI. We wrote all of its files, so you can redistribute
 them.
 
+Completeness: 69% of the Atari TOS API ([how we measure](docs/completeness.md)).
+
 ## Quick start
 
 The sysroot is in the clang-retro toolchain package. Compile a program
@@ -23,6 +25,7 @@ with this command:
 - [Running programs](docs/running.md)
 - [Building the sysroot](docs/building.md)
 - [Not there yet](docs/status.md)
+- [Completeness](docs/completeness.md)
 - [Documentation site](https://clang-retro.github.io/atari-sdk/)
 
 ## License

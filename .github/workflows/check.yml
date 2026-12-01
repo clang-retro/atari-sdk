@@ -2,9 +2,9 @@ name: check
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**', '.docs/**', 'mkdocs.yml', 'clang-retro-docs/**', '.github/workflows/docs.yml', '.github/workflows/clang-retro-docs.yml', 'LICENSE*']
+    paths-ignore: ['CONTRIBUTING.md', 'docs/**', '.docs/**', 'mkdocs.yml', 'clang-retro-docs/**', '.github/workflows/docs.yml', '.github/workflows/clang-retro-docs.yml', 'LICENSE*']
   pull_request:
-    paths-ignore: ['**/*.md', 'docs/**', '.docs/**', 'mkdocs.yml', 'clang-retro-docs/**', '.github/workflows/docs.yml', '.github/workflows/clang-retro-docs.yml', 'LICENSE*']
+    paths-ignore: ['CONTRIBUTING.md', 'docs/**', '.docs/**', 'mkdocs.yml', 'clang-retro-docs/**', '.github/workflows/docs.yml', '.github/workflows/clang-retro-docs.yml', 'LICENSE*']
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -19,3 +19,5 @@ jobs:
         run: |
           python3 tools/gen-osbind.py
           git diff --exit-code include/osbind.h
+      - name: README.md completeness matches tools/completeness.py
+        run: python3 tools/completeness.py --check

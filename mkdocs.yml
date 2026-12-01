@@ -26,6 +26,7 @@ nav:
   - "Running programs": running.md
   - "Building the sysroot": building.md
   - "Not there yet": status.md
+  - "Completeness": completeness.md
   - "Contributing": contributing.md
   - "License": license.md
   - API reference: api/index.html

@@ -56,6 +56,17 @@ calls are macros that push the arguments in the sizes TOS expects and call
 the same header. Low memory (system variables, the cookie jar) can only be
 read in supervisor mode: use `Supexec()`, as `examples/sysinfo.c` does.
 
+`<osbind.h>` also has the TT and Falcon XBIOS calls, with the Falcon DSP
+(`Dsp_*`) and sound (`Locksnd`, `Setbuffer`, `Devconnect`, ...) calls.
+These calls operate only on the machines that have the hardware.
+
+## Line-A
+
+`#include <linea.h>` for the Line-A graphics calls. Call `linea0()` first:
+it returns the Line-A variables. Set the variables, and the `intin` and
+`ptsin` arrays that they point to, before each call. Line-A knows only the
+ST video modes; use the VDI on the TT and the Falcon.
+
 ## GEM
 
 `#include <gem.h>` (or `<aes.h>` and `<vdi.h>`) for windows, menus,

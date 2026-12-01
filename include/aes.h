@@ -79,6 +79,61 @@ typedef struct {
     short mf_data[16];
 } MFORM;
 
+/* A pop-up or a submenu for menu_popup() and menu_attach() (AES 3.3+). */
+typedef struct {
+    OBJECT *mn_tree;   /* the object tree of the menu */
+    short mn_menu;     /* the parent object of the menu items */
+    short mn_item;     /* the first item, or the selected item */
+    short mn_scroll;   /* 0: no scroll; else the first item that scrolls */
+    short mn_keystate; /* the keyboard state when the user selected */
+} MENU;
+
+/* The menu settings of menu_settings() (AES 3.3+). Times are in ms. */
+typedef struct {
+    long display; /* delay before a submenu opens */
+    long drag;    /* delay before a dragged submenu closes */
+    long delay;   /* delay before a scroll starts */
+    long speed;   /* delay between two scroll steps */
+    short height; /* the maximum number of items in a scrolled menu */
+} MN_SET;
+
+/* The header of a resource file, for rsrc_rcfix(). */
+typedef struct {
+    unsigned short rsh_vrsn;
+    unsigned short rsh_object;
+    unsigned short rsh_tedinfo;
+    unsigned short rsh_iconblk;
+    unsigned short rsh_bitblk;
+    unsigned short rsh_frstr;
+    unsigned short rsh_string;
+    unsigned short rsh_imdata;
+    unsigned short rsh_frimg;
+    unsigned short rsh_trindex;
+    unsigned short rsh_nobs;
+    unsigned short rsh_ntree;
+    unsigned short rsh_nted;
+    unsigned short rsh_nib;
+    unsigned short rsh_nbb;
+    unsigned short rsh_nstring;
+    unsigned short rsh_nimages;
+    unsigned short rsh_rssize;
+} RSHDR;
+
+/* appl_search() modes. */
+#define APP_FIRST 0
+#define APP_NEXT 1
+#define APP_DESK 2
+
+/* menu_attach() and menu_istart() modes. */
+#define ME_INQUIRE 0
+#define ME_ATTACH 1
+#define ME_REMOVE 2
+#define ME_SET 1
+
+/* objc_sysvar() modes. */
+#define SV_INQUIRE 0
+#define SV_SET 1
+
 /* The AES global array; aes_global[0] is the AES version. */
 extern short aes_global[15];
 extern short gl_apid;       /* this application's id, from appl_init() */
@@ -296,6 +351,7 @@ short appl_find(const char *name);
 short appl_tplay(void *mem, short num, short scale);
 short appl_trecord(void *mem, short count);
 short appl_getinfo(short type, short *out1, short *out2, short *out3, short *out4);
+short appl_search(short mode, char *name, short *type, short *ap_id);
 
 /* Event library */
 short evnt_keybd(void);
@@ -318,6 +374,10 @@ short menu_ienable(OBJECT *tree, short item, short enable);
 short menu_tnormal(OBJECT *tree, short title, short normal);
 short menu_text(OBJECT *tree, short item, const char *text);
 short menu_register(short ap_id, const char *name);
+short menu_popup(MENU *menu, short x, short y, MENU *mdata);
+short menu_attach(short flag, OBJECT *tree, short item, MENU *mdata);
+short menu_istart(short flag, OBJECT *tree, short menu, short item);
+short menu_settings(short flag, MN_SET *set);
 
 /* Object library */
 short objc_add(OBJECT *tree, short parent, short child);
@@ -329,6 +389,7 @@ short objc_order(OBJECT *tree, short obj, short newpos);
 short objc_edit(OBJECT *tree, short obj, short ch, short *idx, short kind);
 short objc_change(OBJECT *tree, short obj, short resvd, short cx, short cy, short cw, short ch,
                   short newstate, short redraw);
+short objc_sysvar(short mode, short which, short in1, short in2, short *out1, short *out2);
 
 /* Form library */
 short form_do(OBJECT *tree, short start);
@@ -383,12 +444,15 @@ short rsrc_free(void);
 short rsrc_gaddr(short type, short index, void *addr);
 short rsrc_saddr(short type, short index, void *addr);
 short rsrc_obfix(OBJECT *tree, short obj);
+short rsrc_rcfix(RSHDR *header);
 
 /* Shell library */
 short shel_read(char *cmd, char *tail);
 short shel_write(short doex, short isgr, short iscr, const char *cmd, const char *tail);
 short shel_find(char *path);
 short shel_envrn(char **value, const char *name);
+short shel_get(char *buf, short len);
+short shel_put(const char *buf, short len);
 
 /* The low level call: the AES parameter block and its arrays, for calls
  * not listed here. aes_control[0] is the opcode, then the number of

@@ -139,6 +139,21 @@ typedef struct {
     void (*ikbdsys)(void);
 } _KBDVECS;
 
+/* Dsp_MultBlocks(). */
+typedef struct {
+    short blocktype; /* 0 longs, 1 words, 2 bytes */
+    long blocksize;
+    void *blockaddr;
+} DSPBLOCK;
+
+/* Buffptr(). */
+typedef struct {
+    void *play;
+    void *record;
+    long reserve1;
+    long reserve2;
+} SndBufPtr;
+
 
 /* GEMDOS (trap #1) */
 
@@ -888,6 +903,34 @@ typedef struct {
         (short)__tos_trap14(&__b, sizeof(__b)); \
     })
 
+/* read ACSI or SCSI sectors (TOS 2.0+) */
+#define DMAread(sector, count, buf, dev) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; short __a1; long __a2; short __a3; } __b = { 42, (long)(sector), (short)(count), (long)(buf), (short)(dev) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* write ACSI or SCSI sectors (TOS 2.0+) */
+#define DMAwrite(sector, count, buf, dev) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; short __a1; long __a2; short __a3; } __b = { 43, (long)(sector), (short)(count), (long)(buf), (short)(dev) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* map a serial port to BIOS device 1 (TOS 2.0+) */
+#define Bconmap(dev) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 44, (short)(dev) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* read (0), write (1) or reset (2) the NVRAM (TT, Falcon) */
+#define NVMaccess(op, start, count, buf) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; short __a2; long __a3; } __b = { 46, (short)(op), (short)(start), (short)(count), (long)(buf) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
 /* use the blitter (-1 reads the mode) */
 #define Blitmode(mode) \
     __extension__({ \
@@ -991,6 +1034,328 @@ typedef struct {
     __extension__({ \
         struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; long __a2; } __b = { 94, (short)(index), (short)(count), (long)(rgb) }; \
         (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: send a block to the DSP and read one back */
+#define Dsp_DoBlock(in, insize, out, outsize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 96, (long)(in), (long)(insize), (long)(out), (long)(outsize) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: Dsp_DoBlock with handshake */
+#define Dsp_BlkHandShake(in, insize, out, outsize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 97, (long)(in), (long)(insize), (long)(out), (long)(outsize) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: transfer DSP words as longs */
+#define Dsp_BlkUnpacked(in, insize, out, outsize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 98, (long)(in), (long)(insize), (long)(out), (long)(outsize) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: send blocks to the DSP by interrupt */
+#define Dsp_InStream(in, blksize, nblocks, done) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 99, (long)(in), (long)(blksize), (long)(nblocks), (long)(done) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: read blocks from the DSP by interrupt */
+#define Dsp_OutStream(out, blksize, nblocks, done) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 100, (long)(out), (long)(blksize), (long)(nblocks), (long)(done) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: send and read blocks by interrupt */
+#define Dsp_IOStream(in, out, insize, outsize, nblocks, done) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; long __a4; long __a5; } __b = { 101, (long)(in), (long)(out), (long)(insize), (long)(outsize), (long)(nblocks), (long)(done) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: stop DSP interrupt transfers (1 send, 2 receive) */
+#define Dsp_RemoveInterrupts(mask) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 102, (short)(mask) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: bytes in a DSP word */
+#define Dsp_GetWordSize() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 103 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: lock the DSP; -1 if it is in use */
+#define Dsp_Lock() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 104 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: unlock the DSP */
+#define Dsp_Unlock() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 105 }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: free DSP X and Y memory */
+#define Dsp_Available(xfree, yfree) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; } __b = { 106, (long)(xfree), (long)(yfree) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: reserve DSP X and Y memory */
+#define Dsp_Reserve(xsize, ysize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; } __b = { 107, (long)(xsize), (long)(ysize) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: load and run a .LOD file */
+#define Dsp_LoadProg(file, ability, buf) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; short __a1; long __a2; } __b = { 108, (long)(file), (short)(ability), (long)(buf) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: run a DSP program in memory */
+#define Dsp_ExecProg(code, size, ability) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; short __a2; } __b = { 109, (long)(code), (long)(size), (short)(ability) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: boot the DSP with a program */
+#define Dsp_ExecBoot(code, size, ability) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; short __a2; } __b = { 110, (long)(code), (long)(size), (short)(ability) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: convert a .LOD file to binary */
+#define Dsp_LodToBinary(file, code) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; } __b = { 111, (long)(file), (long)(code) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: start a host command */
+#define Dsp_TriggerHC(vector) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 112, (short)(vector) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: a new ability code */
+#define Dsp_RequestUniqueAbility() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 113 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the ability of the program in the DSP */
+#define Dsp_GetProgAbility() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 114 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: remove all DSP subroutines */
+#define Dsp_FlushSubroutines() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 115 }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: load a DSP subroutine; returns its handle */
+#define Dsp_LoadSubroutine(code, size, ability) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; short __a2; } __b = { 116, (long)(code), (long)(size), (short)(ability) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the handle of a loaded subroutine */
+#define Dsp_InqSubrAbility(ability) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 117, (short)(ability) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: run a DSP subroutine */
+#define Dsp_RunSubroutine(handle) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 118, (short)(handle) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: set (0, 1) or read (-1) host flag 0 */
+#define Dsp_Hf0(flag) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 119, (short)(flag) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: set (0, 1) or read (-1) host flag 1 */
+#define Dsp_Hf1(flag) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 120, (short)(flag) }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: read host flag 2 */
+#define Dsp_Hf2() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 121 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: read host flag 3 */
+#define Dsp_Hf3() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 122 }; \
+        (short)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: transfer 16-bit words, sign extended */
+#define Dsp_BlkWords(in, insize, out, outsize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 123, (long)(in), (long)(insize), (long)(out), (long)(outsize) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: transfer bytes */
+#define Dsp_BlkBytes(in, insize, out, outsize) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 124, (long)(in), (long)(insize), (long)(out), (long)(outsize) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the DSP host status register */
+#define Dsp_HStat() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 125 }; \
+        (char)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: set the DSP interrupt handlers */
+#define Dsp_SetVectors(receiver, transmitter) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; } __b = { 126, (long)(receiver), (long)(transmitter) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: transfer DSPBLOCK lists */
+#define Dsp_MultBlocks(nsend, nreceive, send, receive) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; long __a1; long __a2; long __a3; } __b = { 127, (long)(nsend), (long)(nreceive), (long)(send), (long)(receive) }; \
+        (void)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: lock the sound system */
+#define Locksnd() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 128 }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: unlock the sound system */
+#define Unlocksnd() \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; } __b = { 129 }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: set or read (data -1) a sound setting */
+#define Soundcmd(mode, data) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; } __b = { 130, (short)(mode), (short)(data) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: set the play (0) or record (1) buffer */
+#define Setbuffer(reg, start, end) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; long __a1; long __a2; } __b = { 131, (short)(reg), (long)(start), (long)(end) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: 0 8-bit stereo, 1 16-bit stereo, 2 8-bit mono */
+#define Setmode(mode) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 132, (short)(mode) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the number of play and record tracks, less 1 */
+#define Settracks(play, rec) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; } __b = { 133, (short)(play), (short)(rec) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the track for the speaker */
+#define Setmontracks(track) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 134, (short)(track) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: interrupt at the end of a buffer */
+#define Setinterrupt(src, cause) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; } __b = { 135, (short)(src), (short)(cause) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: start or stop play and record (-1 reads) */
+#define Buffoper(mode) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 136, (short)(mode) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: connect the DSP to the sound matrix */
+#define Dsptristate(xmit, rec) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; } __b = { 137, (short)(xmit), (short)(rec) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the DSP port general purpose pins */
+#define Gpio(mode, data) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; } __b = { 138, (short)(mode), (short)(data) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: connect a source to destinations */
+#define Devconnect(src, dst, clk, prescale, protocol) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; short __a1; short __a2; short __a3; short __a4; } __b = { 139, (short)(src), (short)(dst), (short)(clk), (short)(prescale), (short)(protocol) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the codec status; 1 resets it */
+#define Sndstatus(reset) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; short __a0; } __b = { 140, (short)(reset) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
+    })
+
+/* Falcon: the play and record positions */
+#define Buffptr(ptr) \
+    __extension__({ \
+        struct __attribute__((__packed__, __aligned__(2))) { short __f; long __a0; } __b = { 141, (long)(ptr) }; \
+        (long)__tos_trap14(&__b, sizeof(__b)); \
     })
 
 /* Falcon: overlay mask */

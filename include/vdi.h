@@ -140,6 +140,9 @@ void  v_rfbox(short handle, short pxy[4]);
 void  v_justified(short handle, short x, short y, const char *str, short length, short wflag,
                   short cflag);
 void  vr_recfl(short handle, short pxy[4]);
+void  v_cellarray(short handle, short pxy[4], short row_length, short el_used, short num_rows,
+                  short wrt_mode, short colarray[]);
+void  v_contourfill(short handle, short x, short y, short index);
 
 /* Attributes */
 short vswr_mode(short handle, short mode);
@@ -183,6 +186,17 @@ void  vex_timv(short handle, void *tim_addr, void **otim_addr, short *tim_conv);
 void  vex_butv(short handle, void *pusrcode, void **psavcode);
 void  vex_motv(short handle, void *pusrcode, void **psavcode);
 void  vex_curv(short handle, void *pusrcode, void **psavcode);
+short vsin_mode(short handle, short dev_type, short mode);
+void  vrq_locator(short handle, short x, short y, short *xout, short *yout, short *term);
+short vsm_locator(short handle, short x, short y, short *xout, short *yout, short *term);
+void  vrq_valuator(short handle, short val_in, short *val_out, short *term);
+void  vsm_valuator(short handle, short val_in, short *val_out, short *term, short *status);
+void  vrq_choice(short handle, short ch_in, short *ch_out);
+short vsm_choice(short handle, short *choice);
+short vrq_string(short handle, short max_length, short echo_mode, short echo_xy[2],
+                 char *string);
+short vsm_string(short handle, short max_length, short echo_mode, short echo_xy[2],
+                 char *string);
 
 /* Inquiry */
 void  vq_extnd(short handle, short flag, short work_out[57]);
@@ -190,6 +204,15 @@ short vq_color(short handle, short index, short flag, short rgb[3]);
 void  vqt_extent(short handle, const char *str, short extent[8]);
 short vqt_name(short handle, short index, char name[33]);
 void  vqt_attributes(short handle, short attrib[10]);
+void  vql_attributes(short handle, short attrib[4]);
+void  vqm_attributes(short handle, short attrib[5]);
+void  vqf_attributes(short handle, short attrib[5]);
+short vqt_width(short handle, short ch, short *cellw, short *left, short *right);
+void  vqin_mode(short handle, short dev_type, short *mode);
+void  vq_cellarray(short handle, short pxy[4], short row_len, short num_rows, short *el_used,
+                   short *rows_used, short *status, short colarray[]);
+void  vqt_fontinfo(short handle, short *minade, short *maxade, short distances[5],
+                   short *maxwidth, short effects[3]);
 
 /* Escapes for the text screen */
 void  vq_chcells(short handle, short *rows, short *cols);
@@ -199,6 +222,34 @@ void  v_curhome(short handle);
 void  v_curtext(short handle, const char *str);
 void  v_eeos(short handle);
 void  v_eeol(short handle);
+void  v_curup(short handle);
+void  v_curdown(short handle);
+void  v_curright(short handle);
+void  v_curleft(short handle);
+void  v_curaddress(short handle, short row, short col);
+void  v_rvon(short handle);
+void  v_rvoff(short handle);
+void  vq_curaddress(short handle, short *row, short *col);
+short vq_tabstatus(short handle);
+void  v_hardcopy(short handle);
+void  v_dspcur(short handle, short x, short y);
+void  v_rmcur(short handle);
+
+/* Escapes for printers, metafiles and GDOS */
+void  v_form_adv(short handle);
+void  v_output_window(short handle, short pxy[4]);
+void  v_clear_disp_list(short handle);
+void  v_bit_image(short handle, const char *filename, short aspect, short x_scale,
+                  short y_scale, short h_align, short v_align, short pxy[4]);
+void  vq_scan(short handle, short *g_slice, short *g_page, short *a_slice, short *a_page,
+              short *div_fac);
+void  v_alpha_text(short handle, const char *str);
+short vs_palette(short handle, short palette);
+void  v_meta_extents(short handle, short min_x, short min_y, short max_x, short max_y);
+void  v_write_meta(short handle, short num_intin, short intin[], short num_ptsin,
+                   short ptsin[]);
+void  vm_filename(short handle, const char *filename);
+void  v_fontinit(short handle, short fh_high, short fh_low);
 
 /* The low level call, for functions not listed here. */
 extern short vdi_control[12];

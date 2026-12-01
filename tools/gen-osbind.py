@@ -126,6 +126,10 @@ XBIOS = [
     ('Supexec', 38, 'long', [(L, 'func')], 'call a function in supervisor mode'),
     ('Puntaes', 39, 'void', [], 'throw the AES away (reboots)'),
     ('Floprate', 41, 'short', [(W, 'dev'), (W, 'rate')], 'set the floppy step rate (TOS 1.4+)'),
+    ('DMAread', 42, 'long', [(L, 'sector'), (W, 'count'), (L, 'buf'), (W, 'dev')], 'read ACSI or SCSI sectors (TOS 2.0+)'),
+    ('DMAwrite', 43, 'long', [(L, 'sector'), (W, 'count'), (L, 'buf'), (W, 'dev')], 'write ACSI or SCSI sectors (TOS 2.0+)'),
+    ('Bconmap', 44, 'long', [(W, 'dev')], 'map a serial port to BIOS device 1 (TOS 2.0+)'),
+    ('NVMaccess', 46, 'short', [(W, 'op'), (W, 'start'), (W, 'count'), (L, 'buf')], 'read (0), write (1) or reset (2) the NVRAM (TT, Falcon)'),
     ('Blitmode', 64, 'short', [(W, 'mode')], 'use the blitter (-1 reads the mode)'),
     # TT
     ('EsetShift', 80, 'short', [(W, 'mode')], 'TT: set the video mode'),
@@ -143,6 +147,54 @@ XBIOS = [
     ('VgetSize', 91, 'long', [(W, 'mode')], 'Falcon: screen size in bytes of a mode'),
     ('VsetRGB', 93, 'void', [(W, 'index'), (W, 'count'), (L, 'rgb')], 'Falcon: set colours'),
     ('VgetRGB', 94, 'void', [(W, 'index'), (W, 'count'), (L, 'rgb')], 'Falcon: read colours'),
+    # Falcon DSP
+    ('Dsp_DoBlock', 96, 'void', [(L, 'in'), (L, 'insize'), (L, 'out'), (L, 'outsize')], 'Falcon: send a block to the DSP and read one back'),
+    ('Dsp_BlkHandShake', 97, 'void', [(L, 'in'), (L, 'insize'), (L, 'out'), (L, 'outsize')], 'Falcon: Dsp_DoBlock with handshake'),
+    ('Dsp_BlkUnpacked', 98, 'void', [(L, 'in'), (L, 'insize'), (L, 'out'), (L, 'outsize')], 'Falcon: transfer DSP words as longs'),
+    ('Dsp_InStream', 99, 'void', [(L, 'in'), (L, 'blksize'), (L, 'nblocks'), (L, 'done')], 'Falcon: send blocks to the DSP by interrupt'),
+    ('Dsp_OutStream', 100, 'void', [(L, 'out'), (L, 'blksize'), (L, 'nblocks'), (L, 'done')], 'Falcon: read blocks from the DSP by interrupt'),
+    ('Dsp_IOStream', 101, 'void', [(L, 'in'), (L, 'out'), (L, 'insize'), (L, 'outsize'), (L, 'nblocks'), (L, 'done')], 'Falcon: send and read blocks by interrupt'),
+    ('Dsp_RemoveInterrupts', 102, 'void', [(W, 'mask')], 'Falcon: stop DSP interrupt transfers (1 send, 2 receive)'),
+    ('Dsp_GetWordSize', 103, 'short', [], 'Falcon: bytes in a DSP word'),
+    ('Dsp_Lock', 104, 'short', [], 'Falcon: lock the DSP; -1 if it is in use'),
+    ('Dsp_Unlock', 105, 'void', [], 'Falcon: unlock the DSP'),
+    ('Dsp_Available', 106, 'void', [(L, 'xfree'), (L, 'yfree')], 'Falcon: free DSP X and Y memory'),
+    ('Dsp_Reserve', 107, 'short', [(L, 'xsize'), (L, 'ysize')], 'Falcon: reserve DSP X and Y memory'),
+    ('Dsp_LoadProg', 108, 'short', [(L, 'file'), (W, 'ability'), (L, 'buf')], 'Falcon: load and run a .LOD file'),
+    ('Dsp_ExecProg', 109, 'void', [(L, 'code'), (L, 'size'), (W, 'ability')], 'Falcon: run a DSP program in memory'),
+    ('Dsp_ExecBoot', 110, 'void', [(L, 'code'), (L, 'size'), (W, 'ability')], 'Falcon: boot the DSP with a program'),
+    ('Dsp_LodToBinary', 111, 'long', [(L, 'file'), (L, 'code')], 'Falcon: convert a .LOD file to binary'),
+    ('Dsp_TriggerHC', 112, 'void', [(W, 'vector')], 'Falcon: start a host command'),
+    ('Dsp_RequestUniqueAbility', 113, 'short', [], 'Falcon: a new ability code'),
+    ('Dsp_GetProgAbility', 114, 'short', [], 'Falcon: the ability of the program in the DSP'),
+    ('Dsp_FlushSubroutines', 115, 'void', [], 'Falcon: remove all DSP subroutines'),
+    ('Dsp_LoadSubroutine', 116, 'short', [(L, 'code'), (L, 'size'), (W, 'ability')], 'Falcon: load a DSP subroutine; returns its handle'),
+    ('Dsp_InqSubrAbility', 117, 'short', [(W, 'ability')], 'Falcon: the handle of a loaded subroutine'),
+    ('Dsp_RunSubroutine', 118, 'short', [(W, 'handle')], 'Falcon: run a DSP subroutine'),
+    ('Dsp_Hf0', 119, 'short', [(W, 'flag')], 'Falcon: set (0, 1) or read (-1) host flag 0'),
+    ('Dsp_Hf1', 120, 'short', [(W, 'flag')], 'Falcon: set (0, 1) or read (-1) host flag 1'),
+    ('Dsp_Hf2', 121, 'short', [], 'Falcon: read host flag 2'),
+    ('Dsp_Hf3', 122, 'short', [], 'Falcon: read host flag 3'),
+    ('Dsp_BlkWords', 123, 'void', [(L, 'in'), (L, 'insize'), (L, 'out'), (L, 'outsize')], 'Falcon: transfer 16-bit words, sign extended'),
+    ('Dsp_BlkBytes', 124, 'void', [(L, 'in'), (L, 'insize'), (L, 'out'), (L, 'outsize')], 'Falcon: transfer bytes'),
+    ('Dsp_HStat', 125, 'char', [], 'Falcon: the DSP host status register'),
+    ('Dsp_SetVectors', 126, 'void', [(L, 'receiver'), (L, 'transmitter')], 'Falcon: set the DSP interrupt handlers'),
+    ('Dsp_MultBlocks', 127, 'void', [(L, 'nsend'), (L, 'nreceive'), (L, 'send'), (L, 'receive')], 'Falcon: transfer DSPBLOCK lists'),
+    # Falcon sound
+    ('Locksnd', 128, 'long', [], 'Falcon: lock the sound system'),
+    ('Unlocksnd', 129, 'long', [], 'Falcon: unlock the sound system'),
+    ('Soundcmd', 130, 'long', [(W, 'mode'), (W, 'data')], 'Falcon: set or read (data -1) a sound setting'),
+    ('Setbuffer', 131, 'long', [(W, 'reg'), (L, 'start'), (L, 'end')], 'Falcon: set the play (0) or record (1) buffer'),
+    ('Setmode', 132, 'long', [(W, 'mode')], 'Falcon: 0 8-bit stereo, 1 16-bit stereo, 2 8-bit mono'),
+    ('Settracks', 133, 'long', [(W, 'play'), (W, 'rec')], 'Falcon: the number of play and record tracks, less 1'),
+    ('Setmontracks', 134, 'long', [(W, 'track')], 'Falcon: the track for the speaker'),
+    ('Setinterrupt', 135, 'long', [(W, 'src'), (W, 'cause')], 'Falcon: interrupt at the end of a buffer'),
+    ('Buffoper', 136, 'long', [(W, 'mode')], 'Falcon: start or stop play and record (-1 reads)'),
+    ('Dsptristate', 137, 'long', [(W, 'xmit'), (W, 'rec')], 'Falcon: connect the DSP to the sound matrix'),
+    ('Gpio', 138, 'long', [(W, 'mode'), (W, 'data')], 'Falcon: the DSP port general purpose pins'),
+    ('Devconnect', 139, 'long', [(W, 'src'), (W, 'dst'), (W, 'clk'), (W, 'prescale'), (W, 'protocol')], 'Falcon: connect a source to destinations'),
+    ('Sndstatus', 140, 'long', [(W, 'reset')], 'Falcon: the codec status; 1 resets it'),
+    ('Buffptr', 141, 'long', [(L, 'ptr')], 'Falcon: the play and record positions'),
     ('VsetMask', 150, 'void', [(L, 'ormask'), (L, 'andmask'), (W, 'overlay')], 'Falcon: overlay mask'),
 ]
 
@@ -310,6 +362,21 @@ typedef struct {
     void (*midisys)(void);
     void (*ikbdsys)(void);
 } _KBDVECS;
+
+/* Dsp_MultBlocks(). */
+typedef struct {
+    short blocktype; /* 0 longs, 1 words, 2 bytes */
+    long blocksize;
+    void *blockaddr;
+} DSPBLOCK;
+
+/* Buffptr(). */
+typedef struct {
+    void *play;
+    void *record;
+    long reserve1;
+    long reserve2;
+} SndBufPtr;
 
 '''
 

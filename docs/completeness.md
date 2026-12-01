@@ -26,8 +26,9 @@ the ISO C functions.
 1. `tools/completeness.py` has the list of reference functions for each
    area.
 2. For each function, the script finds a macro, a prototype or an
-   inline function in the SDK header for that area. For the AES and the VDI, the script also
-   finds the function definition in `gem/aes.c` or `gem/vdi.c`.
+   inline function in the SDK header for that area. For the AES and the
+   VDI, the script also finds the function definition in `gem/aes.c` or
+   `gem/vdi.c`.
 3. A function is present only if all of these items are found.
 4. The completeness is the number of present functions divided by the
    number of reference functions, over all areas. The script rounds the

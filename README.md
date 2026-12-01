@@ -6,11 +6,11 @@
 The Atari SDK lets you make programs for the Atari ST, STe, TT and Falcon
 with clang from [clang-retro/llvm](https://github.com/clang-retro/llvm).
 The programs operate on TOS 1.0 to 4.x, on EmuTOS and on all 68k CPUs.
-The SDK has a C library, all of the GEMDOS, BIOS and XBIOS calls, and
-the GEM AES and VDI. We wrote all of its files, so you can redistribute
-them.
+The SDK has a C library, all of the GEMDOS, BIOS and XBIOS calls, the
+Line-A calls, and the GEM AES and VDI. We wrote all of its files, so you
+can redistribute them.
 
-Completeness: 69% of the Atari TOS API ([how we measure](docs/completeness.md)).
+Completeness: 100% of the Atari TOS API ([how we measure](docs/completeness.md)).
 
 ## Quick start
 

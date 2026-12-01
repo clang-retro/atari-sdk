@@ -139,9 +139,10 @@ def read(paths):
 
 
 def declared(name, text):
-    """Return True if the text has a macro or a prototype for name."""
+    """Return True if the text has a macro, a prototype or an inline
+    function for name."""
     macro = re.search(r'^\s*#\s*define\s+%s\(' % re.escape(name), text, re.M)
-    proto = re.search(r'^[^#\n]*\b%s\s*\([^;{]*\)\s*;' % re.escape(name),
+    proto = re.search(r'^[^#\n]*\b%s\s*\([^;{]*\)\s*[;{]' % re.escape(name),
                       text, re.M)
     return bool(macro or proto)
 

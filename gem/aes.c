@@ -775,3 +775,108 @@ shel_envrn(char **value, const char *name)
     A[1] = (void *)name;
     return aes(125, 0, 1, 2, 0);
 }
+
+/* AES 3.3 and 4.x additions */
+
+/* Find the AES applications one at a time. mode is APP_FIRST, then
+ * APP_NEXT. Writes the name (8 characters and a NUL), the type and the id.
+ * Returns 0 when there are no more applications (AES 4.0+). */
+short
+appl_search(short mode, char *name, short *type, short *ap_id)
+{
+    I[0] = mode;
+    A[0] = name;
+    short r = aes(18, 1, 3, 1, 0);
+    if (type)
+        *type = O[1];
+    if (ap_id)
+        *ap_id = O[2];
+    return r;
+}
+
+/* Show a pop-up menu at x, y. Writes the selected item to mdata. Returns 0
+ * if the user selected no item (AES 3.3+). */
+short
+menu_popup(MENU *menu, short x, short y, MENU *mdata)
+{
+    I[0] = x;
+    I[1] = y;
+    A[0] = menu;
+    A[1] = mdata;
+    return aes(36, 2, 1, 2, 0);
+}
+
+/* Attach, read or remove the submenu of a menu item (AES 3.3+). */
+short
+menu_attach(short flag, OBJECT *tree, short item, MENU *mdata)
+{
+    I[0] = flag;
+    I[1] = item;
+    A[0] = tree;
+    A[1] = mdata;
+    return aes(37, 2, 1, 2, 0);
+}
+
+/* Set or read the item that a submenu aligns with (AES 3.3+). */
+short
+menu_istart(short flag, OBJECT *tree, short menu, short item)
+{
+    I[0] = flag;
+    I[1] = menu;
+    I[2] = item;
+    A[0] = tree;
+    return aes(38, 3, 1, 1, 0);
+}
+
+/* Read (flag 0) or set (flag 1) the submenu delays (AES 3.3+). */
+short
+menu_settings(short flag, MN_SET *set)
+{
+    I[0] = flag;
+    A[0] = set;
+    return aes(39, 1, 1, 1, 0);
+}
+
+/* Read or set an AES variable, for example the 3D object colours
+ * (AES 4.0+). */
+short
+objc_sysvar(short mode, short which, short in1, short in2, short *out1, short *out2)
+{
+    I[0] = mode;
+    I[1] = which;
+    I[2] = in1;
+    I[3] = in2;
+    short r = aes(48, 4, 3, 0, 0);
+    if (out1)
+        *out1 = O[1];
+    if (out2)
+        *out2 = O[2];
+    return r;
+}
+
+/* Change the offsets of a resource file in memory to addresses and fix
+ * the object coordinates (AES 4.0+). */
+short
+rsrc_rcfix(RSHDR *header)
+{
+    A[0] = header;
+    return aes(115, 0, 1, 1, 0);
+}
+
+/* Read len bytes of the AES shell buffer to buf (AES 4.0+). */
+short
+shel_get(char *buf, short len)
+{
+    I[0] = len;
+    A[0] = buf;
+    return aes(122, 1, 1, 1, 0);
+}
+
+/* Write len bytes from buf to the AES shell buffer (AES 4.0+). */
+short
+shel_put(const char *buf, short len)
+{
+    I[0] = len;
+    A[0] = (void *)buf;
+    return aes(123, 1, 1, 1, 0);
+}

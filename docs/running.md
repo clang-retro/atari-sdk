@@ -14,7 +14,10 @@ to drive C: (a host directory) and started by the desktop at boot.
 
 `tests/run-tests.sh` builds the examples at several optimization levels
 for the 68000 and 68030 and runs them on an emulated ST, STe, TT and
-Falcon.
+Falcon. `examples/abitest.c` checks 32-bit divides. On the 68030, clang
+makes `divs.l` and `divu.l` for them. A clang before clang-retro/llvm
+commit f430c45 encodes these divides incorrectly. Then the divide writes
+the remainder to `d0`, and the check fails on the TT and the Falcon.
 
 <figure markdown>
 ![gemhello on the Falcon](images/gemhello-falcon.png)

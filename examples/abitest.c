@@ -1,7 +1,7 @@
 // Checks the code generator and the C library on TOS: calls with mixed
-// argument sizes, struct return, 64-bit and floating point arithmetic,
-// varargs, setjmp, static constructors, malloc, files, directories and
-// time. Prints one line per failure and a summary.
+// argument sizes, struct return, 32-bit divides, 64-bit and floating point
+// arithmetic, varargs, setjmp, static constructors, malloc, files,
+// directories and time. Prints one line per failure and a summary.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <osbind.h>
@@ -52,6 +52,24 @@ __attribute__((constructor)) static void ctor(void) { ctor_ran = 42; }
 static jmp_buf jb;
 __attribute__((noinline)) static void jump(int v) { longjmp(jb, v); }
 
+// Splits a count of seconds into hours, minutes and seconds as HHMMSS. On
+// the 68020 and later, clang makes 32-bit divides (divs.l and divu.l) with
+// the quotient in a register that is not d0. Before clang-retro/llvm PR 86,
+// the encoding of these divides also wrote the remainder to d0.
+__attribute__((noinline)) static long hms(long t, long h, long m) {
+  long hr = t / h, rest = t - hr * h, mn = rest / m;
+  return hr * 10000 + mn * 100 + (rest - mn * m);
+}
+
+// The unsigned version of hms.
+__attribute__((noinline)) static unsigned long uhms(unsigned long t,
+                                                    unsigned long h,
+                                                    unsigned long m) {
+  unsigned long hr = t / h, rest = t - hr * h, mn = rest / m;
+  return hr * 10000 + mn * 100 + (rest - mn * m);
+}
+
+volatile long vsec = 4000, vhour = 3600, vmin = 60;
 volatile long long v64 = 0x123456789abcdefLL;
 volatile double vd = 2.5;
 long data_word = 0x12345678;
@@ -65,6 +83,9 @@ int main(void) {
   CHECK(sum(4, 10, 20, 30, 40) == 100);
   CHECK(v64 / 1000 == 81985529216486LL && v64 % 1000 == 895);
   CHECK((unsigned long long)v64 >> 40 == 0x12345);
+  CHECK(hms(vsec, vhour, vmin) == 10640);
+  CHECK(uhms(vsec, vhour, vmin) == 10640);
+  CHECK((vsec % vhour) / vmin == 6);
   CHECK(vd * 4 == 10.0 && (int)(vd * vd * 100) == 625);
   char fbuf[32];
   snprintf(fbuf, sizeof fbuf, "%.3f %g %e", 3.14159, 0.5, 12345.0);

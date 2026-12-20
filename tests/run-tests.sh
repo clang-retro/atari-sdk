@@ -8,7 +8,7 @@
 #   CC=.../bin/clang EMUTOS_DIR=... tests/run-tests.sh [OUT]
 #
 # CC is clang from the clang-retro toolchain (with the m68k-atari-tos
-# sysroot in place, or SYSROOT set). OUT (default ./tests-out) gets the
+# sysroot in place, or SYSROOT set); clang++ must be next to it. OUT (default ./tests-out) gets the
 # programs, their output and screenshots of the GEM example.
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -33,6 +33,9 @@ done
 $CC $flags -Os "$here/examples/hello.c" -o "$out/hello.tos" && ok "build hello" || bad "build hello"
 $CC $flags -Os "$here/examples/sysinfo.c" -o "$out/sysinfo.tos" && ok "build sysinfo" || bad "build sysinfo"
 $CC $flags -Os "$here/examples/gemhello.c" -o "$out/gemhello.prg" && ok "build gemhello" || bad "build gemhello"
+# C++26 with libc++, exceptions and RTTI.
+"$CC++" $flags -std=c++26 -Os "$here/examples/cxx26.cpp" -o "$out/cxx26.tos" &&
+  ok "build cxx26" || bad "build cxx26"
 
 check() { # name machine program text [-s shot]
   name=$1 machine=$2 prog=$3 text=$4
@@ -59,6 +62,8 @@ for n in 68030-O2 68030-Os; do
   check "abitest-$n-tt" tt "$out/abi$n.tos" "abitest:"
   check "abitest-$n-falcon" falcon "$out/abi$n.tos" "abitest:"
 done
+check "cxx26-st" st "$out/cxx26.tos" "PASS"
+check "cxx26-falcon" falcon "$out/cxx26.tos" "PASS"
 check "gemhello-st" st "$out/gemhello.prg" "gemhello: alert" -s "$out/gemhello-st.png"
 check "gemhello-falcon" falcon "$out/gemhello.prg" "gemhello: alert" -s "$out/gemhello-falcon.png"
 exit $fail

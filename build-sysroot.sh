@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build the m68k-atari-tos sysroot: picolibc with its TOS layer, the
-# compiler-rt builtins, the TOS headers (osbind.h, aes.h, vdi.h, ...) and
-# libgem.a, all for the 68000 (they run on every Atari).
+# compiler-rt builtins, the TOS headers (osbind.h, aes.h, vdi.h, ...),
+# libgem.a and the C++ libraries, all for the 68000 (they run on every
+# Atari).
 #
 #   BIN=... LLVM_SRC=... PICOLIBC_SRC=... ./build-sysroot.sh OUT
 #
@@ -9,9 +10,11 @@
 #   LLVM_SRC      clang-retro/llvm checkout (compiler-rt)
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
 #   WORK          build directory (default: ./build-tos)
+#   CXX           no: do not build the C++ libraries (build-libcxx.sh)
 #
 # OUT gets include/, lib/crt0.o, lib/tos.ld, lib/libc.a, lib/libm.a,
-# lib/libgem.a and lib/libclang_rt.builtins.a. Everything in it can be
+# lib/libgem.a, lib/libclang_rt.builtins.a, and the C++ libraries:
+# include/c++/v1, and libc++, libc++abi and libunwind in lib and lib/eh. Everything in it can be
 # redistributed.
 set -e
 out=${1:?usage: build-sysroot.sh OUT}
@@ -71,4 +74,8 @@ for f in "$here"/gem/*.c; do
 done
 rm -f "$out/lib/libgem.a"
 "$BIN/llvm-ar" rcs "$out/lib/libgem.a" "$WORK"/gem/*.o
+# The C++ libraries (libc++, libc++abi, libunwind), unless CXX=no.
+if [ "${CXX:-yes}" != no ]; then
+  BIN=$BIN LLVM_SRC=$LLVM_SRC WORK=$WORK sh "$here/build-libcxx.sh" "$out"
+fi
 echo "sysroot written to $out"

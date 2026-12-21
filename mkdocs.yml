@@ -24,6 +24,7 @@ nav:
   - "Home": index.md
   - "Installing": install.md
   - "Using the SDK": using.md
+  - "C++": cxx.md
   - "Running programs": running.md
   - "Building the sysroot": building.md
   - "Not there yet": status.md

@@ -4,4 +4,3 @@
 - Desk accessories (`.ACC`): the startup code handles programs only.
 - MiNT: this is plain TOS. MiNT runs TOS programs, but the C library
   doesn't use MiNT's calls (`Fopen` long names work through GEMDOS).
-- C++ (libc++).

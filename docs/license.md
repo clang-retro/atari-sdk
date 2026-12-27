@@ -10,4 +10,4 @@ the LLVM exception lets you distribute the program without the notices
 that sections 4(a), 4(b) and 4(d) of the license ask for.
 
 Each contributor keeps the copyright in their own work and contributes
-it under the same license; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+it under the same license; refer to [CONTRIBUTING.md](../CONTRIBUTING.md).
